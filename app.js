@@ -12,7 +12,10 @@ const S = {
     fg_color: 'لون الكود', bg_color: 'لون الخلفية',
     margin: 'الهامش (quiet zone)', ecc: 'مستوى التصحيح',
     logo: 'لوجو في النص', logo_pick: 'اختار صورة', logo_remove: 'شيل اللوجو',
-    logo_hint: 'صورة مربعة بسيطة بتطلع أوضح. اللوجو بيقعد في النص والتصحيح بيترفع لـ H.',
+    logo_hint: 'اللوجو بيقعد في النص والتصحيح بيترفع لـ H تلقائيًا.',
+    logo_size: 'حجم اللوجو', logo_size_hint: 'من 12% لـ {max}% من عرض الكود. فوق {max}% الكود مش بيتفك، عشان كده السلايدر بيقف عندها.',
+    logo_shape: 'شكل اللوجو', shape_circle: 'دائري', shape_square: 'مربع',
+    logo_plate: 'بلاطة خلف اللوجو',
     png_size: 'مقاس PNG', dl_png: 'تنزيل PNG', dl_svg: 'تنزيل SVG', copy: 'نسخ الصورة',
     payload: 'البيانات اللي هتتقرا من الكود',
     foot_note: 'الكود بيتولد في المتصفح على جهازك. مفيش سيرفر، ومفيش تحليل، ومفيش حاجة بتترفع.',
@@ -62,7 +65,10 @@ const S = {
     fg_color: 'Code colour', bg_color: 'Background',
     margin: 'Margin (quiet zone)', ecc: 'Error correction',
     logo: 'Centre logo', logo_pick: 'Choose image', logo_remove: 'Remove logo',
-    logo_hint: 'A simple square image reads best. The logo sits in the middle and correction goes up to H.',
+    logo_hint: 'The logo sits in the middle and correction goes up to H automatically.',
+    logo_size: 'Logo size', logo_size_hint: 'From 12% to {max}% of the code width. Past {max}% the code stops decoding, so the slider stops there.',
+    logo_shape: 'Logo shape', shape_circle: 'Round', shape_square: 'Square',
+    logo_plate: 'Plate behind the logo',
     png_size: 'PNG size', dl_png: 'Download PNG', dl_svg: 'Download SVG', copy: 'Copy image',
     payload: 'What the code actually contains',
     foot_note: 'The code is generated in your browser on your device. No server, no tracking, nothing uploaded.',
@@ -171,7 +177,13 @@ const FIELDS = {
   ]
 };
 
-const DEFAULT_OPTS = { fg: '#000000', bg: '#ffffff', quiet: 4, ecc: 'M', size: '1024' };
+// Measured, not chosen: the largest logo that still decodes at ECC H at every
+// PNG size, for the smallest code a QR can be (21 modules, version 1). A
+// square plate covers more area at the same width, so its ceiling is lower.
+const LOGO_MAX = { circle: 30, square: 20 };
+const LOGO_DEFAULT = 18;
+
+const DEFAULT_OPTS = { fg: '#000000', bg: '#ffffff', quiet: 4, ecc: 'M', size: '1024', logoRatio: LOGO_DEFAULT, logoShape: 'circle', logoPlate: true };
 const STORE_KEY = 'qrforge.v1';
 
 const state = {
@@ -201,9 +213,11 @@ function applyLang() {
     if (S[state.lang][key]) el.textContent = S[state.lang][key];
   });
   document.title = state.lang === 'ar' ? 'QRForge — مولّد أكواد QR مجاني' : 'QRForge — free QR code generator';
+  showLogoControls(!!state.logo);
   $('typeTitle').textContent = t('t_' + state.type);
   $('typeHint').textContent = t('h_' + state.type);
   refreshLogoNote();
+  applyLogoLimits();
   renderTabs();
   renderFields();
   render();
@@ -391,7 +405,9 @@ function drawPreview(matrix) {
     fg: state.opts.fg,
     bg: state.opts.bg,
     logo: state.logo,
-    logoRatio: 0.22
+    logoRatio: state.opts.logoRatio / 100,
+    logoShape: state.opts.logoShape,
+    logoPlate: state.opts.logoPlate
   });
   canvas.width = width;
   canvas.height = height;
@@ -496,7 +512,9 @@ function canvasFor(size) {
     fg: state.opts.fg,
     bg: state.opts.bg,
     logo: state.logo,
-    logoRatio: 0.22
+    logoRatio: state.opts.logoRatio / 100,
+    logoShape: state.opts.logoShape,
+    logoPlate: state.opts.logoPlate
   });
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -551,7 +569,9 @@ function downloadSVG() {
     sizeMM: 50,
     title: 'QRForge — ' + t('t_' + state.type),
     logoDataUrl: state.logoDataUrl,
-    logoRatio: 0.22
+    logoRatio: state.opts.logoRatio / 100,
+    logoShape: state.opts.logoShape,
+    logoPlate: state.opts.logoPlate
   });
   saveBlob(new Blob([svg], { type: 'image/svg+xml' }), 'qrforge-' + state.type + '.svg');
   status(t('st_svg'), 'ok');
@@ -580,7 +600,8 @@ function refreshLogoNote() {
   const note = $('logoNote');
   if (!note) return;
   if (!state.logo) { note.textContent = ''; return; }
-  note.textContent = state.opts.ecc === 'H' ? t('st_logo_ecc') : t('st_logo_big');
+  // With correction at H the static hint already says so; only warn when it is not.
+  note.textContent = state.opts.ecc === 'H' ? '' : t('st_logo_big');
 }
 
 async function loadLogo(file) {
@@ -597,7 +618,17 @@ async function loadLogo(file) {
     c.height = h;
     const ctx = c.getContext('2d');
     ctx.drawImage(bitmap, 0, 0, w, h);
-    state.logo = { width: w, height: h, data: ctx.getImageData(0, 0, w, h).data };
+    const pixels = ctx.getImageData(0, 0, w, h).data;
+    state.logo = { width: w, height: h, data: pixels };
+
+    // A round logo has transparent corners; pick the frame to match it.
+    const corners = [[2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3]];
+    let clear = 0;
+    corners.forEach(([x, y]) => { if (pixels[(y * w + x) * 4 + 3] < 40) clear++; });
+    state.opts.logoShape = clear >= 3 ? 'circle' : 'square';
+    document.querySelectorAll('.seg-btn').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.shape === state.opts.logoShape));
+    });
 
     const s = document.createElement('canvas');
     const sm = Math.min(1, 192 / Math.max(bitmap.width, bitmap.height));
@@ -615,6 +646,7 @@ async function loadLogo(file) {
     }
     refreshLogoNote();
     $('logoClear').hidden = false;
+    showLogoControls(true);
     save();
     render();
   } catch (e) {
@@ -627,6 +659,7 @@ function clearLogo() {
   state.logoDataUrl = null;
   $('logoFile').value = '';
   $('logoClear').hidden = true;
+  showLogoControls(false);
   $('logoNote').textContent = '';
   if (prevEcc) {
     state.opts.ecc = prevEcc;
@@ -691,6 +724,31 @@ function wireOptions() {
   });
   $('logoClear').addEventListener('click', clearLogo);
 
+  $('logoSize').addEventListener('input', (e) => {
+    state.opts.logoRatio = Number(e.target.value);
+    $('logoSizeOut').textContent = state.opts.logoRatio + '%';
+    save();
+    render();
+  });
+
+  $('logoPlate').addEventListener('change', (e) => {
+    state.opts.logoPlate = e.target.checked;
+    save();
+    render();
+  });
+
+  document.querySelectorAll('.seg-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.opts.logoShape = b.dataset.shape;
+      document.querySelectorAll('.seg-btn').forEach((x) => {
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      applyLogoLimits();
+      save();
+      render();
+    });
+  });
+
   $('resetBtn').addEventListener('click', () => {
     state.opts = { ...DEFAULT_OPTS };
     syncOptions();
@@ -714,6 +772,25 @@ function syncOptions() {
   $('quietOut').textContent = String(state.opts.quiet);
   $('ecc').value = state.opts.ecc;
   $('size').value = state.opts.size;
+  applyLogoLimits();
+  $('logoPlate').checked = state.opts.logoPlate;
+  document.querySelectorAll('.seg-btn').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.shape === state.opts.logoShape));
+  });
+}
+
+function applyLogoLimits() {
+  const max = LOGO_MAX[state.opts.logoShape] || LOGO_MAX.circle;
+  if (state.opts.logoRatio > max) state.opts.logoRatio = max;
+  const slider = $('logoSize');
+  slider.max = String(max);
+  slider.value = String(state.opts.logoRatio);
+  $('logoSizeOut').textContent = state.opts.logoRatio + '%';
+  $('logoSizeHint').textContent = t('logo_size_hint').split('{max}').join(String(max));
+}
+
+function showLogoControls(on) {
+  ['logoSizeOpt', 'logoShapeOpt', 'logoPlateOpt'].forEach((id) => { $(id).hidden = !on; });
 }
 
 /* ---------------- persistence ---------------- */
@@ -740,6 +817,9 @@ function restore() {
       if (Number.isInteger(o.quiet) && o.quiet >= 0 && o.quiet <= 10) state.opts.quiet = o.quiet;
       if (['L', 'M', 'Q', 'H'].includes(o.ecc)) state.opts.ecc = o.ecc;
       if (['256', '384', '512', '768', '1024', '2048'].includes(String(o.size))) state.opts.size = String(o.size);
+      if (Number.isFinite(o.logoRatio) && o.logoRatio >= 12 && o.logoRatio <= 30) state.opts.logoRatio = Math.round(o.logoRatio);
+      if (o.logoShape === 'circle' || o.logoShape === 'square') state.opts.logoShape = o.logoShape;
+      if (typeof o.logoPlate === 'boolean') state.opts.logoPlate = o.logoPlate;
     }
   } catch (e) { /* ignore a broken entry */ }
 }
@@ -788,6 +868,7 @@ function init() {
     applyLang();
   });
 
+  showLogoControls(!!state.logo);
   $('typeTitle').textContent = t('t_' + state.type);
   $('typeHint').textContent = t('h_' + state.type);
   applyLang();
