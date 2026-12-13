@@ -4,6 +4,7 @@ import {
   buildPayload, generateMatrix, renderRGBA, buildSVG, snapSize,
   parseColor, contrastRatio, QrError
 } from './qr-core.js';
+import { CARD_THEMES } from './card-core.js';
 
 const S = {
   ar: {
@@ -20,12 +21,13 @@ const S = {
     payload: 'البيانات اللي هتتقرا من الكود',
     foot_note: 'الكود بيتولد في المتصفح على جهازك. مفيش سيرفر، ومفيش تحليل، ومفيش حاجة بتترفع.',
     foot_source: 'الكود المصدري على GitHub',
-    t_link: 'لينك', t_text: 'نص', t_wifi: 'واي فاي', t_vcard: 'كارت شخصي', t_whatsapp: 'واتساب',
+    t_link: 'لينك', t_text: 'نص', t_wifi: 'واي فاي', t_vcard: 'كارت شخصي', t_card: 'بطاقة رقمية', t_whatsapp: 'واتساب',
     t_email: 'إيميل', t_sms: 'SMS', t_phone: 'تليفون', t_location: 'مكان', t_event: 'موعد',
     h_link: 'أي لينك: موقع، فيديو، منيو، أو صفحة دفع.',
     h_text: 'نص بيتقرا زي ما هو على شاشة الموبايل.',
     h_wifi: 'الضيف يمسح الكود فيدخل على الواي فاي من غير ما يكتب كلمة السر.',
     h_vcard: 'بيتضاف في جهات الاتصال على طول.',
+    h_card: 'الكود بيفتح صفحة فيها اسمك ومسمالك وأرقامك، وأزرار اتصال وواتساب وإيميل وخريطة، وزرار يحفظك في جهات اتصال اللي بيبص.',
     h_whatsapp: 'بيفتح شات واتساب على الرقم، ومعاه رسالة جاهزة لو كتبتها.',
     h_email: 'بيفتح الإيميل والموضوع والرسالة جاهزين.',
     h_sms: 'بيفتح رسالة جديدة على الرقم.',
@@ -36,6 +38,9 @@ const S = {
     f_encryption: 'التشفير', f_hidden: 'شبكة مخفية', f_fullname: 'الاسم', f_org: 'الشركة',
     f_job: 'المسمى الوظيفي', f_phone: 'التليفون', f_email: 'الإيميل', f_website: 'الموقع',
     f_address: 'العنوان', f_note: 'ملاحظات', f_message: 'الرسالة', f_to: 'إلى', f_subject: 'الموضوع',
+    f_whatsapp: 'واتساب (اختياري)', f_about: 'نبذة قصيرة', f_theme: 'شكل البطاقة', f_card_lang: 'لغة البطاقة',
+    th_paper: 'ورقي', th_midnight: 'ليلي', th_ivory: 'عاجي', lang_ar: 'العربية', lang_en: 'English',
+    open_card: 'افتح البطاقة', st_card_link: 'البطاقة بتفتح من اللينك اللي في الكود.',
     f_body: 'الرسالة', f_lat: 'خط العرض (lat)', f_lng: 'خط الطول (lng)', f_place: 'اسم المكان',
     f_event_title: 'اسم الموعد', f_start: 'البداية', f_end: 'النهاية', f_allday: 'اليوم كله',
     f_description: 'تفاصيل',
@@ -73,12 +78,13 @@ const S = {
     payload: 'What the code actually contains',
     foot_note: 'The code is generated in your browser on your device. No server, no tracking, nothing uploaded.',
     foot_source: 'Source on GitHub',
-    t_link: 'Link', t_text: 'Text', t_wifi: 'WiFi', t_vcard: 'Contact', t_whatsapp: 'WhatsApp',
+    t_link: 'Link', t_text: 'Text', t_wifi: 'WiFi', t_vcard: 'Contact', t_card: 'Digital card', t_whatsapp: 'WhatsApp',
     t_email: 'Email', t_sms: 'SMS', t_phone: 'Phone', t_location: 'Place', t_event: 'Event',
     h_link: 'Any link: a site, a video, a menu, a payment page.',
     h_text: 'Plain text, shown as typed on the phone.',
     h_wifi: 'Guests scan it and join the WiFi without typing the password.',
     h_vcard: 'Adds straight to contacts.',
+    h_card: 'The code opens a page with your name, role and numbers, call and WhatsApp buttons, email, a map link, and a save-to-contacts button.',
     h_whatsapp: 'Opens a WhatsApp chat with the number, with a ready message if you write one.',
     h_email: 'Opens the mail app with address, subject and body filled in.',
     h_sms: 'Opens a new message to the number.',
@@ -89,6 +95,9 @@ const S = {
     f_encryption: 'Encryption', f_hidden: 'Hidden network', f_fullname: 'Name', f_org: 'Company',
     f_job: 'Job title', f_phone: 'Phone', f_email: 'Email', f_website: 'Website',
     f_address: 'Address', f_note: 'Notes', f_message: 'Message', f_to: 'To', f_subject: 'Subject',
+    f_whatsapp: 'WhatsApp (optional)', f_about: 'Short intro', f_theme: 'Card style', f_card_lang: 'Card language',
+    th_paper: 'Paper', th_midnight: 'Midnight', th_ivory: 'Ivory', lang_ar: 'العربية', lang_en: 'English',
+    open_card: 'Open the card', st_card_link: 'The card opens from the link inside the code.',
     f_body: 'Message', f_lat: 'Latitude', f_lng: 'Longitude', f_place: 'Place name',
     f_event_title: 'Event title', f_start: 'Starts', f_end: 'Ends', f_allday: 'All day',
     f_description: 'Details',
@@ -119,6 +128,7 @@ const ICONS = {
   text: 'M5 6h14M5 11h14M5 16h9',
   wifi: 'M2.5 8.5a14 14 0 0 1 19 0M5.5 12a9.5 9.5 0 0 1 13 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01',
   vcard: 'M4 6h16v12H4zM8 12a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 8 12zM5.5 16c.4-1.6 1.4-2.4 2.5-2.4s2.1.8 2.5 2.4M13 10h5M13 13h5',
+  card: 'M3 5.5h18v13H3zM3 9.5h18M7 13h4M7 15.5h7M16 13h1',
   whatsapp: 'M12 3.8a8 8 0 0 0-6.9 12l-1.1 4 4.1-1.1A8 8 0 1 0 12 3.8zM9 9.2c.2-.5.4-.5.6-.5h.5c.2 0 .4 0 .5.4l.6 1.4c0 .2 0 .3-.1.5l-.4.5c-.1.1-.2.3 0 .5.5.8 1.2 1.5 2 1.9.2.1.4.1.5 0l.6-.7c.1-.2.3-.2.5-.1l1.4.7c.2.1.3.2.3.4 0 .5-.2 1.2-.7 1.4-.4.2-1 .3-1.6.1-1.9-.6-3.4-2-4.2-3.9-.2-.6-.2-1.2 0-1.6z',
   email: 'M3.5 6.5h17v11h-17zM3.5 7.5l8.5 6 8.5-6',
   sms: 'M4 5.5h16v10H9l-4 3.5v-3.5H4z',
@@ -127,7 +137,7 @@ const ICONS = {
   event: 'M4 6.5h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4M8 14h3v3H8z'
 };
 
-const TYPES = ['link', 'text', 'wifi', 'vcard', 'whatsapp', 'email', 'sms', 'phone', 'location', 'event'];
+const TYPES = ['link', 'text', 'wifi', 'vcard', 'card', 'whatsapp', 'email', 'sms', 'phone', 'location', 'event'];
 
 const FIELDS = {
   link: [{ n: 'url', l: 'f_url', t: 'url', dir: 'ltr', req: 1, ph: 'ph_url' }],
@@ -147,6 +157,19 @@ const FIELDS = {
     { n: 'website', l: 'f_website', t: 'url', dir: 'ltr', ph: 'ph_url' },
     { n: 'address', l: 'f_address', t: 'text', dir: 'auto' },
     { n: 'note', l: 'f_note', t: 'textarea', dir: 'auto' }
+  ],
+  card: [
+    { n: 'name', l: 'f_fullname', t: 'text', req: 1, dir: 'auto' },
+    { n: 'title', l: 'f_job', t: 'text', dir: 'auto' },
+    { n: 'org', l: 'f_org', t: 'text', dir: 'auto' },
+    { n: 'phone', l: 'f_phone', t: 'tel', dir: 'ltr', ph: 'ph_phone' },
+    { n: 'whatsapp', l: 'f_whatsapp', t: 'tel', dir: 'ltr', ph: 'ph_phone' },
+    { n: 'email', l: 'f_email', t: 'email', dir: 'ltr', ph: 'ph_email' },
+    { n: 'website', l: 'f_website', t: 'url', dir: 'ltr', ph: 'ph_url' },
+    { n: 'address', l: 'f_address', t: 'text', dir: 'auto' },
+    { n: 'note', l: 'f_about', t: 'textarea', dir: 'auto' },
+    { n: 'theme', l: 'f_theme', t: 'themes', wide: 1 },
+    { n: 'lang', l: 'f_card_lang', t: 'select', opts: [['ar', 'العربية'], ['en', 'English']] }
   ],
   whatsapp: [
     { n: 'phone', l: 'f_phone', t: 'tel', req: 1, dir: 'ltr', ph: 'ph_phone' },
@@ -305,6 +328,43 @@ function renderFields() {
       return;
     }
 
+    if (f.t === 'themes') {
+      const label = document.createElement('label');
+      label.textContent = t(f.l);
+      wrap.appendChild(label);
+      const pick = document.createElement('div');
+      pick.className = 'theme-pick';
+      pick.setAttribute('role', 'group');
+      pick.setAttribute('aria-label', t(f.l));
+      if (!values[f.n]) values[f.n] = CARD_THEMES[0].id;
+      CARD_THEMES.forEach((theme) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'theme-chip';
+        b.dataset.theme = theme.id;
+        b.setAttribute('aria-pressed', String(values[f.n] === theme.id));
+        const dot = document.createElement('span');
+        dot.className = 'theme-dot';
+        dot.style.background = theme.bg;
+        dot.style.borderColor = theme.accent;
+        const name = document.createElement('span');
+        name.textContent = t(theme.key);
+        b.appendChild(dot);
+        b.appendChild(name);
+        b.addEventListener('click', () => {
+          values[f.n] = theme.id;
+          pick.querySelectorAll('.theme-chip').forEach((x) => {
+            x.setAttribute('aria-pressed', String(x === b));
+          });
+          render();
+        });
+        pick.appendChild(b);
+      });
+      wrap.appendChild(pick);
+      box.appendChild(wrap);
+      return;
+    }
+
     const label = document.createElement('label');
     label.setAttribute('for', 'f_' + f.n);
     label.textContent = t(f.l);
@@ -339,7 +399,7 @@ function renderFields() {
     if (f.mode) input.inputMode = f.mode;
     if (f.req) input.required = true;
 
-    if (f.t === 'select') input.value = values[f.n] || 'WPA';
+    if (f.t === 'select') input.value = values[f.n] || (f.opts && f.opts[0] ? f.opts[0][0] : '');
     else if (f.t !== 'check') input.value = values[f.n] == null ? '' : values[f.n];
 
     input.addEventListener('input', () => {
@@ -440,6 +500,7 @@ function setEmpty() {
   $('metaSize').textContent = '—';
   $('metaVersion').textContent = '—';
   $('payloadText').textContent = '';
+  if ($('openCard')) $('openCard').hidden = true;
   ['pngBtn', 'svgBtn', 'copyBtn'].forEach((id) => { $(id).disabled = true; });
   $('contrastWarn').hidden = true;
   status('', '');
@@ -486,6 +547,11 @@ function render() {
   $('metaSize').textContent = out.size + '×' + out.size + ' px';
   $('metaVersion').textContent = 'v' + matrix.version + ' · ' + matrix.ecc;
   $('payloadText').textContent = payload;
+  const open = $('openCard');
+  if (open) {
+    open.hidden = state.type !== 'card';
+    if (state.type === 'card') open.href = payload;
+  }
   ['pngBtn', 'svgBtn', 'copyBtn'].forEach((id) => { $(id).disabled = false; });
   if (!reduceMotion && matrix.version !== lastVersion && lastVersion !== 0) flash($('preview').parentElement);
   lastVersion = matrix.version;
