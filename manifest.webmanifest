@@ -1,0 +1,19 @@
+{
+  "name": "QRForge — مولّد أكواد QR",
+  "short_name": "QRForge",
+  "description": "مولّد QR مجاني في المتصفح: لينك، نص، واي فاي، كارت شخصي، واتساب، إيميل، SMS، تليفون، مكان، وموعد. عربي وإنجليزي، ويشتغل أوفلاين.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
