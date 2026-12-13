@@ -6,8 +6,9 @@
   "description": "Free QR code generator that runs entirely in the browser. Arabic first, works offline, exports PNG and SVG for print.",
   "license": "MIT",
   "scripts": {
-    "test": "node test-decode.mjs",
-    "serve": "python3 -m http.server 8080"
+    "test": "node test-decode.mjs && node test-card.mjs",
+    "serve": "python3 -m http.server 8080",
+    "test:card": "node test-card.mjs"
   },
   "devDependencies": {
     "jsqr": "^1.4.0"
