@@ -5,6 +5,7 @@
 // so a passing test means the app's own renderer makes a scannable code.
 
 import { qrcode } from './qrcode-generator.js';
+import { cardUrl, normalizeCard } from './card-core.js';
 
 // The vendored generator defaults to latin-1. Every payload here is UTF-8,
 // so a scanner returns Arabic text instead of mojibake.
@@ -165,6 +166,21 @@ export function buildPayload(type, d) {
       if (trim(d.description)) lines.push('DESCRIPTION:' + icalEsc(trim(d.description)));
       lines.push('END:VEVENT', 'END:VCALENDAR');
       return lines.join('\r\n');
+    }
+
+    case 'card': {
+      const card = normalizeCard(d);
+      if (!card.name) throw new QrError('err_name', 'name');
+      if (card.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(card.email)) {
+        throw new QrError('err_email', 'email');
+      }
+      if (card.phone && !/^\+?[\d\s().-]{5,20}$/.test(card.phone)) {
+        throw new QrError('err_phone', 'phone');
+      }
+      if (card.whatsapp && !/^\+?[\d\s().-]{5,20}$/.test(card.whatsapp)) {
+        throw new QrError('err_phone', 'whatsapp');
+      }
+      return cardUrl(card);
     }
 
     default:
