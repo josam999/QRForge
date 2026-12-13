@@ -1,13 +1,17 @@
 // QRForge service worker — the whole app is a handful of files, so it is
 // precached on install and served cache-first. Nothing here talks to a server.
 
-const CACHE = 'qrforge-v4';
+const CACHE = 'qrforge-v5';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './qr-core.js',
+  './card-core.js',
+  './card.html',
+  './card.css',
+  './card.js',
   './qrcode-generator.js',
   './manifest.webmanifest',
   './icon.svg'
