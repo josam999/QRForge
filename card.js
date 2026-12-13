@@ -21,7 +21,7 @@ const ICONS = {
 
 const TEXT = {
   ar: {
-    call: 'اتصال', whatsapp: 'واتساب', email: 'الإيميل', website: 'الموقع',
+    call: 'اتصال', phone: 'التليفون', whatsapp: 'واتساب', email: 'الإيميل', website: 'الموقع',
     address: 'العنوان', save: 'حفظ في جهات الاتصال', saved: 'جهزنا ملف جهات الاتصال.',
     shared: 'اختر «حفظ جهة الاتصال» من قائمة المشاركة.',
     note: 'اضغط على أي سطر عشان يفتح على طول.',
@@ -31,7 +31,7 @@ const TEXT = {
     title: 'بطاقة رقمية'
   },
   en: {
-    call: 'Call', whatsapp: 'WhatsApp', email: 'Email', website: 'Website',
+    call: 'Call', phone: 'Phone', whatsapp: 'WhatsApp', email: 'Email', website: 'Website',
     address: 'Address', save: 'Save to contacts', saved: 'Your contact file is ready.',
     shared: 'Pick “Save contact” from the share sheet.',
     note: 'Tap any row to open it straight away.',
@@ -148,8 +148,13 @@ function render(raw) {
     wa.hidden = false;
   }
 
+  // A card without a number has no call or WhatsApp button at all, and the
+  // button row is removed from the grid rather than left as an empty gap.
+  $('actions').hidden = !(callHref || waLink);
+
   const rows = $('rows');
   rows.innerHTML = '';
+  if (card.phone) rows.appendChild(row(t.phone, card.phone, callHref, 'phone', 'phone'));
   if (card.email) rows.appendChild(row(t.email, card.email, mailHref(card), 'email', 'email'));
   if (card.website) {
     const shown = card.website.replace(/^https?:\/\//, '').replace(/\/$/, '');
