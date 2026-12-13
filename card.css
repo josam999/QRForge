@@ -19,12 +19,12 @@ body[data-theme="paper"] {
   --ink: #131c2e;
   --muted: #5c6780;
   --line: #e6e0d3;
-  --accent: #1b5cff;
+  --accent: #1457c0;
   --accent-ink: #ffffff;
-  --accent-soft: #eaf0ff;
-  --mono-bg: #eaf0ff;
-  --mono-ink: #1449cc;
-  --wash: rgba(27, 92, 255, .07);
+  --accent-soft: #eef4ff;
+  --mono-bg: #eef4ff;
+  --mono-ink: #0f3f86;
+  --wash: rgba(20, 87, 192, .07);
 }
 
 body[data-theme="midnight"] {
