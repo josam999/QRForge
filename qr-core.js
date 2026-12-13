@@ -244,13 +244,27 @@ function sampleBilinear(img, fx, fy) {
   const y1 = Math.min(img.height - 1, y0 + 1);
   const dx = fx - x0, dy = fy - y0;
   const at = (x, y) => (y * img.width + x) * 4;
-  const out = [0, 0, 0, 0];
-  for (let i = 0; i < 4; i++) {
-    const p00 = img.data[at(x0, y0) + i], p10 = img.data[at(x1, y0) + i];
-    const p01 = img.data[at(x0, y1) + i], p11 = img.data[at(x1, y1) + i];
-    out[i] = (p00 * (1 - dx) + p10 * dx) * (1 - dy) + (p01 * (1 - dx) + p11 * dx) * dy;
+
+  // Interpolate premultiplied, or a transparent logo gets a dark fringe: the
+  // colour of a transparent pixel is black, so straight-alpha blending drags
+  // it into the edge and prints a grey ring around the logo.
+  let r = 0, g = 0, b = 0, a = 0;
+  const taps = [
+    [(1 - dx) * (1 - dy), x0, y0],
+    [dx * (1 - dy), x1, y0],
+    [(1 - dx) * dy, x0, y1],
+    [dx * dy, x1, y1]
+  ];
+  for (const [w, x, y] of taps) {
+    const o = at(x, y);
+    const al = img.data[o + 3] / 255;
+    r += img.data[o] * al * w;
+    g += img.data[o + 1] * al * w;
+    b += img.data[o + 2] * al * w;
+    a += al * w;
   }
-  return out;
+  if (a <= 0) return [0, 0, 0, 0];
+  return [r / a, g / a, b / a, a * 255];
 }
 
 /**
