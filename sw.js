@@ -1,7 +1,7 @@
 // QRForge service worker — the whole app is a handful of files, so it is
 // precached on install and served cache-first. Nothing here talks to a server.
 
-const CACHE = 'qrforge-v3';
+const CACHE = 'qrforge-v4';
 const ASSETS = [
   './',
   './index.html',
