@@ -401,23 +401,52 @@ function drawPreview(matrix) {
 
 let lastVersion = 0;
 
+function requiredMissing(type, v) {
+  const miss = [];
+  FIELDS[type].forEach((f) => {
+    if (f.req && !String(v[f.n] == null ? '' : v[f.n]).trim()) miss.push(f.n);
+  });
+  // WPA without a password is an empty form, not an invalid one.
+  if (type === 'wifi' && (v.encryption || 'WPA') !== 'nopass' && !String(v.password || '').trim()) {
+    miss.push('password');
+  }
+  return miss;
+}
+
+function setEmpty() {
+  state.payload = '';
+  state.matrix = null;
+  const card = document.querySelector('.preview-card');
+  if (card) card.classList.add('is-empty');
+  $('previewHint').textContent = t('st_waiting');
+  const canvas = $('preview');
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  $('metaSize').textContent = '—';
+  $('metaVersion').textContent = '—';
+  $('payloadText').textContent = '';
+  ['pngBtn', 'svgBtn', 'copyBtn'].forEach((id) => { $(id).disabled = true; });
+  $('contrastWarn').hidden = true;
+  status('', '');
+}
+
 function render() {
-  const box = $('payloadBox');
-  let payload = '';
+  const card = document.querySelector('.preview-card');
+
+  // Nothing typed yet is the empty state, never an error.
+  if (requiredMissing(state.type, dataFor(state.type)).length) {
+    showError(null);
+    setEmpty();
+    return;
+  }
+
+  let payload;
   try {
     payload = buildPayload(state.type, dataFor(state.type));
     showError(null);
   } catch (err) {
     showError(err);
-    state.payload = '';
-    state.matrix = null;
-    $('metaSize').textContent = '—';
-    $('metaVersion').textContent = '—';
-    $('payloadText').textContent = '';
-    ['pngBtn', 'svgBtn', 'copyBtn'].forEach((id) => { $(id).disabled = true; });
-    const canvas = $('preview');
-    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-    status(err instanceof QrError && err.key === 'err_empty' ? t('st_waiting') : t(err.key || 'err_generic'), '');
+    setEmpty();
+    status(t(err && err.key ? err.key : 'err_generic'), 'err');
     return;
   }
 
@@ -426,15 +455,14 @@ function render() {
     matrix = generateMatrix(payload, state.opts.ecc);
   } catch (err) {
     showError(err);
-    state.payload = '';
-    state.matrix = null;
-    ['pngBtn', 'svgBtn', 'copyBtn'].forEach((id) => { $(id).disabled = true; });
-    status(t(err.key || 'err_generic'), 'err');
+    setEmpty();
+    status(t(err && err.key ? err.key : 'err_generic'), 'err');
     return;
   }
 
   state.payload = payload;
   state.matrix = matrix;
+  if (card) card.classList.remove('is-empty');
 
   drawPreview(matrix);
 
@@ -763,7 +791,6 @@ function init() {
   $('typeTitle').textContent = t('t_' + state.type);
   $('typeHint').textContent = t('h_' + state.type);
   applyLang();
-  status(t('st_waiting'), '');
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
