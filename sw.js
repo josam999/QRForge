@@ -10,8 +10,7 @@ const ASSETS = [
   './qr-core.js',
   './qrcode-generator.js',
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png'
+  './icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
