@@ -129,6 +129,23 @@
   <aside class="pane pane-preview">
     <div class="preview-card">
       <div class="preview-frame">
+        <div class="preview-empty" id="previewEmpty">
+          <svg class="preview-glyph" viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="45" height="45" rx="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 5"/>
+            <g fill="none" stroke="currentColor" stroke-width="2.6">
+              <rect x="10" y="10" width="10" height="10" rx="1.6"/>
+              <rect x="28" y="10" width="10" height="10" rx="1.6"/>
+              <rect x="10" y="28" width="10" height="10" rx="1.6"/>
+            </g>
+            <g fill="currentColor">
+              <rect x="28" y="28" width="3.4" height="3.4" rx=".6"/>
+              <rect x="34.6" y="34.6" width="3.4" height="3.4" rx=".6"/>
+              <rect x="28" y="34.6" width="3.4" height="3.4" rx=".6"/>
+              <rect x="34.6" y="28" width="3.4" height="3.4" rx=".6"/>
+            </g>
+          </svg>
+          <p class="preview-empty-text" id="previewHint"></p>
+        </div>
         <canvas id="preview" width="512" height="512" role="img" aria-label="QR preview"></canvas>
       </div>
       <div class="preview-meta" dir="ltr">
