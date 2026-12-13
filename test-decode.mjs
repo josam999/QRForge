@@ -9,7 +9,7 @@
 //   npm test
 
 import jsQR from 'jsqr';
-import { buildPayload, generateMatrix, renderRGBA } from './qr-core.js';
+import { buildPayload, generateMatrix, renderRGBA, buildSVG } from './qr-core.js';
 import { encodePNG, decodePNG } from './png-encode.js';
 
 const utf8 = new TextDecoder('utf-8');
@@ -87,11 +87,11 @@ function makeLogo(size) {
 
 const LOGO = makeLogo(96);
 
-function decodeCase(payload, { ecc = 'M', size = 512, quiet = 4, logo = null } = {}) {
+function decodeCase(payload, { ecc = 'M', size = 512, quiet = 4, logo = null, ratio = 0.22, shape = 'circle', plate = true } = {}) {
   const matrix = generateMatrix(payload, ecc);
   const img = renderRGBA({
     count: matrix.count, modules: matrix.modules, size, quiet,
-    fg: '#000000', bg: '#ffffff', logo, logoRatio: 0.22
+    fg: '#000000', bg: '#ffffff', logo, logoRatio: ratio, logoShape: shape, logoPlate: plate
   });
   const png = encodePNG(img.width, img.height, img.data);
   const back = decodePNG(png);
@@ -116,7 +116,7 @@ function check(label, payload, opts) {
     label,
     size: String(opts.size || 512),
     ecc: opts.ecc || 'M',
-    logo: opts.logo ? 'yes' : '—',
+    logo: opts.logo ? opts.shape + ' ' + Math.round((opts.ratio || 0.22) * 100) + '%' + (opts.plate === false ? ' no plate' : '') : '—',
     modules: String(r.modules),
     bytes: String(r.bytes),
     result: r.ok ? 'PASS' : 'FAIL',
@@ -136,12 +136,84 @@ for (const c of CASES) {
   check(c.name + ' @ smallest', payload, { size: 256, ecc: 'M' });
 }
 
-// 3. a logo over the code, where the app raises correction to H
-for (const c of [CASES[0], CASES[3], CASES[5], CASES[7], CASES[11]]) {
-  const payload = buildPayload(c.type, c.data);
-  check(c.name + ' + logo', payload, { size: 512, ecc: 'H', logo: LOGO });
-  check(c.name + ' + logo @ smallest', payload, { size: 256, ecc: 'H', logo: LOGO });
+// 3. the logo, at the sizes and settings the UI allows.
+// The slider stops at 35%, so 35% is the case that has to hold everywhere.
+const CEIL = { circle: 0.30, square: 0.20 };
+const DEFAULT_RATIO = 0.18;
+const SMALL_PAYLOADS = [
+  ['link', buildPayload('link', CASES[0].data)],
+  ['wifi open', buildPayload('wifi', CASES[4].data)],
+  ['phone', buildPayload('phone', CASES[9].data)],
+  ['vcard', buildPayload('vcard', CASES[5].data)],
+  ['event', buildPayload('event', CASES[11].data)],
+  ['arabic', buildPayload('text', CASES[1].data)]
+];
+
+for (const shape of ['circle', 'square']) {
+  // 3a. the default size, smallest and largest output
+  for (const size of [256, 512, 1024]) {
+    check('logo default ' + shape + ' @ ' + size, SMALL_PAYLOADS[0][1],
+      { size, ecc: 'H', logo: LOGO, ratio: DEFAULT_RATIO, shape });
+    check('logo default ' + shape + ' vcard @ ' + size, SMALL_PAYLOADS[3][1],
+      { size, ecc: 'H', logo: LOGO, ratio: DEFAULT_RATIO, shape });
+  }
+
+  // 3b. the ceiling, every payload, every size the slider can meet
+  for (const size of [256, 512, 1024]) {
+    for (const [name, payload] of SMALL_PAYLOADS) {
+      check('logo ceiling ' + shape + ' ' + name + ' @ ' + size, payload,
+        { size, ecc: 'H', logo: LOGO, ratio: CEIL[shape], shape });
+    }
+  }
+
+  // 3c. the ceiling at the largest size
+  for (const [name, payload] of [SMALL_PAYLOADS[0], SMALL_PAYLOADS[3]]) {
+    check('logo ceiling ' + shape + ' ' + name + ' @ 2048', payload,
+      { size: 2048, ecc: 'H', logo: LOGO, ratio: CEIL[shape], shape });
+  }
+
+  // 3d. plate off, at both ends
+  for (const size of [256, 1024]) {
+    for (const [name, payload] of [SMALL_PAYLOADS[0], SMALL_PAYLOADS[3]]) {
+      check('logo no plate ' + shape + ' ' + name + ' @ ' + size, payload,
+        { size, ecc: 'H', logo: LOGO, ratio: CEIL[shape], shape, plate: false });
+    }
+  }
 }
+
+// 3f. the binding case the ceiling is derived from: the smallest code a QR can
+// be (version 1, 21 modules) at the ceiling of each shape, every size.
+const tiniest = buildPayload('text', { text: 'a' });
+for (const shape of ['circle', 'square']) {
+  for (const size of [256, 384, 512, 768, 1024, 2048]) {
+    check('smallest code ' + shape + ' @ ceiling ' + size, tiniest,
+      { size, ecc: 'H', logo: LOGO, ratio: CEIL[shape], shape });
+  }
+}
+
+// 3e. the SVG carries the logo, with the plate when it is on
+const svgMatrix = generateMatrix(SMALL_PAYLOADS[0][1], 'H');
+const svgWith = buildSVG({
+  count: svgMatrix.count, modules: svgMatrix.modules, quiet: 4, fg: '#000000', bg: '#ffffff',
+  logoDataUrl: 'data:image/png;base64,AAAA', logoRatio: 0.30, logoShape: 'circle', logoPlate: true
+});
+const svgWithout = buildSVG({
+  count: svgMatrix.count, modules: svgMatrix.modules, quiet: 4, fg: '#000000', bg: '#ffffff',
+  logoDataUrl: 'data:image/png;base64,AAAA', logoRatio: 0.30, logoShape: 'circle', logoPlate: false
+});
+rows.push({
+  label: 'svg has logo image', size: '—', ecc: 'H', logo: 'circle 30%', modules: String(svgMatrix.count),
+  bytes: String(svgWith.length), result: svgWith.includes('<image') && svgWith.includes('clipPath') ? 'PASS' : 'FAIL',
+  detail: svgWith.includes('<image') ? '' : 'no <image> element'
+});
+if (!(svgWith.includes('<image') && svgWith.includes('clipPath'))) failed++;
+rows.push({
+  label: 'svg plate follows the toggle', size: '—', ecc: 'H', logo: 'circle 30% no plate', modules: String(svgMatrix.count),
+  bytes: String(svgWithout.length),
+  result: (svgWithout.match(/<circle cx/g) || []).length === 1 ? 'PASS' : 'FAIL',
+  detail: ''
+});
+if ((svgWithout.match(/<circle cx/g) || []).length !== 1) failed++;
 
 // 4. every correction level, and the quiet zone at both ends of the slider
 for (const ecc of ['L', 'M', 'Q', 'H']) {
