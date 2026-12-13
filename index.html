@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QRForge — مولّد أكواد QR مجاني</title>
+<meta name="description" content="مولّد QR مجاني يشتغل في المتصفح: لينك، نص، واي فاي، كارت شخصي، واتساب، إيميل، SMS، تليفون، مكان، وموعد. ألوان ولوجو وتنزيل PNG وSVG للطباعة، عربي وإنجليزي، ويشتغل أوفلاين.">
+<meta name="theme-color" content="#f7f5f0">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+  <div class="topbar-row">
+  <a class="brand" href="./">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/>
+      <g fill="#fff">
+        <rect x="7" y="7" width="7" height="7" rx="1.6"/>
+        <rect x="18" y="7" width="7" height="7" rx="1.6"/>
+        <rect x="7" y="18" width="7" height="7" rx="1.6"/>
+        <rect x="18" y="18" width="3" height="3" rx=".8"/>
+        <rect x="22" y="22" width="3" height="3" rx=".8"/>
+        <rect x="18" y="22" width="3" height="3" rx=".8"/>
+        <rect x="22" y="18" width="3" height="3" rx=".8"/>
+      </g>
+      <circle cx="10.5" cy="10.5" r="1.8" fill="currentColor"/>
+      <circle cx="21.5" cy="10.5" r="1.8" fill="currentColor"/>
+      <circle cx="10.5" cy="21.5" r="1.8" fill="currentColor"/>
+    </svg>
+    <span class="brand-text">QR<span class="brand-accent">Forge</span></span>
+  </a>
+  <div class="topbar-actions">
+    <span class="pill" data-i18n="pill_free">مجاني · بدون حساب · مفيش رفع</span>
+    <button type="button" class="lang-btn" id="langBtn" aria-label="Change language">EN</button>
+  </div>
+  </div>
+  <nav class="types" id="types" role="tablist" aria-label="نوع الكود"></nav>
+</header>
+
+<main class="app">
+
+  <section class="pane pane-form">
+
+    <form class="block" id="form" autocomplete="off" novalidate>
+      <div class="block-head">
+        <h2 class="block-title" id="typeTitle"></h2>
+        <p class="block-hint" id="typeHint"></p>
+      </div>
+      <div class="fields" id="fields"></div>
+    </form>
+
+    <section class="block" aria-labelledby="optTitle">
+      <div class="block-head">
+        <h2 class="block-title" id="optTitle" data-i18n="options">الخيارات</h2>
+        <button type="button" class="link-btn" id="resetBtn" data-i18n="reset">رجّع الافتراضي</button>
+      </div>
+
+      <div class="opt-grid">
+        <div class="opt">
+          <label class="opt-label" for="fgColor" data-i18n="fg_color">لون الكود</label>
+          <div class="color-row">
+            <input type="color" id="fgColor" value="#000000">
+            <input type="text" class="color-text" id="fgHex" value="#000000" dir="ltr" spellcheck="false" aria-label="foreground hex">
+          </div>
+        </div>
+        <div class="opt">
+          <label class="opt-label" for="bgColor" data-i18n="bg_color">لون الخلفية</label>
+          <div class="color-row">
+            <input type="color" id="bgColor" value="#ffffff">
+            <input type="text" class="color-text" id="bgHex" value="#ffffff" dir="ltr" spellcheck="false" aria-label="background hex">
+          </div>
+        </div>
+
+        <div class="opt">
+          <label class="opt-label" for="quiet" data-i18n="margin">الهامش (quiet zone)</label>
+          <div class="range-row">
+            <input type="range" id="quiet" min="0" max="10" step="1" value="4">
+            <output id="quietOut" for="quiet">4</output>
+          </div>
+        </div>
+
+        <div class="opt">
+          <label class="opt-label" for="ecc" data-i18n="ecc">مستوى التصحيح</label>
+          <select id="ecc">
+            <option value="L">L — 7%</option>
+            <option value="M" selected>M — 15%</option>
+            <option value="Q">Q — 25%</option>
+            <option value="H">H — 30%</option>
+          </select>
+        </div>
+
+        <div class="opt opt-wide">
+          <span class="opt-label" data-i18n="logo">لوجو في النص</span>
+          <div class="logo-row">
+            <label class="file-btn" for="logoFile">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 14.5V15a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-.5M10 3v9m0-9 3.2 3.2M10 3 6.8 6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-i18n="logo_pick">اختار صورة</span>
+            </label>
+            <input type="file" id="logoFile" accept="image/*" hidden>
+            <button type="button" class="link-btn" id="logoClear" hidden data-i18n="logo_remove">شيل اللوجو</button>
+            <span class="opt-note" id="logoNote"></span>
+            <span class="opt-note" data-i18n="logo_hint"></span>
+          </div>
+        </div>
+
+        <div class="opt">
+          <label class="opt-label" for="size" data-i18n="png_size">مقاس PNG</label>
+          <select id="size">
+            <option value="256">256 × 256</option>
+            <option value="384">384 × 384</option>
+            <option value="512">512 × 512</option>
+            <option value="768">768 × 768</option>
+            <option value="1024" selected>1024 × 1024</option>
+            <option value="2048">2048 × 2048</option>
+          </select>
+        </div>
+        <p class="opt-note opt-hint" data-i18n="opt_hint"></p>
+      </div>
+
+      <p class="warn" id="contrastWarn" hidden></p>
+    </section>
+  </section>
+
+  <aside class="pane pane-preview">
+    <div class="preview-card">
+      <div class="preview-frame">
+        <canvas id="preview" width="512" height="512" role="img" aria-label="QR preview"></canvas>
+      </div>
+      <div class="preview-meta" dir="ltr">
+        <span id="metaSize">—</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span id="metaVersion">—</span>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="pngBtn" data-i18n="dl_png">تنزيل PNG</button>
+        <button type="button" class="btn" id="svgBtn" data-i18n="dl_svg">تنزيل SVG</button>
+        <button type="button" class="btn btn-quiet" id="copyBtn" data-i18n="copy">نسخ الصورة</button>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <details class="payload" id="payloadBox">
+        <summary data-i18n="payload">البيانات اللي هتتقرا من الكود</summary>
+        <pre id="payloadText" dir="ltr"></pre>
+      </details>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p data-i18n="foot_note">الكود بيتولد في المتصفح على جهازك. مفيش سيرفر، ومفيش تحليل، ومفيش حاجة بتترفع.</p>
+  <p class="foot-links">
+    <a href="https://github.com/josam999/QRForge" id="repoLink" rel="noopener" data-i18n="foot_source">الكود المصدري على GitHub</a>
+  </p>
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
