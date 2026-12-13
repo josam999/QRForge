@@ -108,6 +108,30 @@
           </div>
         </div>
 
+        <div class="opt opt-wide logo-extra" id="logoSizeOpt" hidden>
+          <label class="opt-label" for="logoSize" data-i18n="logo_size">حجم اللوجو</label>
+          <div class="range-row">
+            <input type="range" id="logoSize" min="12" max="30" step="1" value="18">
+            <output id="logoSizeOut" for="logoSize" dir="ltr">18%</output>
+          </div>
+          <p class="opt-note" id="logoSizeHint" data-i18n="logo_size_hint"></p>
+        </div>
+
+        <div class="opt logo-extra" id="logoShapeOpt" hidden>
+          <span class="opt-label" data-i18n="logo_shape">شكل اللوجو</span>
+          <div class="seg" role="group" aria-label="logo shape">
+            <button type="button" class="seg-btn" data-shape="circle" aria-pressed="true" data-i18n="shape_circle">دائري</button>
+            <button type="button" class="seg-btn" data-shape="square" aria-pressed="false" data-i18n="shape_square">مربع</button>
+          </div>
+        </div>
+
+        <div class="opt logo-extra" id="logoPlateOpt" hidden>
+          <label class="check" for="logoPlate">
+            <input type="checkbox" id="logoPlate" checked>
+            <span data-i18n="logo_plate">بلاطة خلف اللوجو</span>
+          </label>
+        </div>
+
         <div class="opt">
           <label class="opt-label" for="size" data-i18n="png_size">مقاس PNG</label>
           <select id="size">
