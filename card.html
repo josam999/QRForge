@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بطاقة رقمية — QRForge</title>
+<meta name="description" content="بطاقة رقمية فيها بيانات صاحبها وأزرار الاتصال والواتساب والإيميل والخريطة، وحفظ في جهات الاتصال.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f1ea" id="themeColor">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./card.css">
+</head>
+<body data-theme="paper">
+
+<main class="card" id="card" hidden>
+  <header class="hero">
+    <div class="monogram" id="monogram" aria-hidden="true"></div>
+    <div class="identity">
+      <h1 class="name" id="name"></h1>
+      <p class="role" id="role"></p>
+      <p class="org" id="org"></p>
+    </div>
+  </header>
+
+  <div class="actions" id="actions">
+    <a class="btn btn-solid" id="callBtn" hidden>
+      <span class="btn-icon" data-icon="phone" aria-hidden="true"></span>
+      <span id="callLabel"></span>
+    </a>
+    <a class="btn btn-outline" id="waBtn" target="_blank" rel="noopener" hidden>
+      <span class="btn-icon" data-icon="whatsapp" aria-hidden="true"></span>
+      <span id="waLabel"></span>
+    </a>
+  </div>
+
+  <ul class="rows" id="rows"></ul>
+
+  <button class="btn btn-save" id="saveBtn" type="button">
+    <span class="btn-icon" data-icon="save" aria-hidden="true"></span>
+    <span id="saveLabel"></span>
+  </button>
+
+  <p class="note" id="note" hidden></p>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+
+<section class="empty" id="empty" hidden>
+  <span class="empty-mark" data-icon="card" aria-hidden="true"></span>
+  <h1 id="emptyTitle"></h1>
+  <p id="emptyBody"></p>
+  <a class="btn btn-outline" href="./" id="emptyLink"></a>
+</section>
+
+<footer class="foot">
+  <a href="./" id="footLink">QRForge</a>
+</footer>
+
+<script type="module" src="./card.js"></script>
+</body>
+</html>
