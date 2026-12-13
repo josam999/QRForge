@@ -37,6 +37,8 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   padding: 0;
@@ -389,6 +391,32 @@ input[type="color"]::-webkit-color-swatch { border: none; border-radius: 7px; }
 .file-btn:hover { border-color: var(--blue); color: var(--blue-ink); }
 
 .opt-note { font-size: .75rem; color: var(--muted); }
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  gap: 3px;
+  width: fit-content;
+}
+.seg-btn {
+  min-height: 36px;
+  padding: 0 var(--s4);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--blue-ink);
+  box-shadow: 0 1px 2px rgba(19, 28, 46, .1);
+}
 
 .link-btn {
   background: none;
