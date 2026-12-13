@@ -311,39 +311,50 @@ export function renderRGBA(opts) {
     const qrPx = (size * count) / total;
     const ratio = opts.logoRatio == null ? 0.22 : opts.logoRatio;
     const box = Math.max(8, Math.round(qrPx * ratio));
-    const pad = Math.max(2, Math.round(box * 0.09));
+    const shape = opts.logoShape === 'square' ? 'square' : 'circle';
+    const plateOn = opts.logoPlate !== false;
+    // A quiet ring of the code's own background, measured in modules, so the
+    // logo never sits hard against a module edge.
+    const modulePx = size / total;
+    const gap = Math.max(1, Math.round((opts.logoQuiet == null ? 1 : opts.logoQuiet) * modulePx));
+    const plateSize = box + gap * 2;
     const cx = size / 2, cy = size / 2;
-    const plate = box + pad * 2;
-    const radius = Math.round(plate * 0.12);
 
-    // Background-coloured plate with rounded corners clears the modules under the logo.
-    const x0 = Math.round(cx - plate / 2), y0 = Math.round(cy - plate / 2);
-    for (let y = y0; y < y0 + plate; y++) {
-      for (let x = x0; x < x0 + plate; x++) {
-        if (x < 0 || y < 0 || x >= size || y >= size) continue;
-        const dx = Math.max(x0 + radius - x, 0, x - (x0 + plate - radius - 1));
-        const dy = Math.max(y0 + radius - y, 0, y - (y0 + plate - radius - 1));
-        if (dx * dx + dy * dy > radius * radius) continue;
-        const o = (y * size + x) * 4;
-        px[o] = bg.r; px[o + 1] = bg.g; px[o + 2] = bg.b; px[o + 3] = 255;
+    const inside = (x, y, side, isCircle) => {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+      if (isCircle) return dx * dx + dy * dy <= (side / 2) * (side / 2);
+      const r = side * 0.12;
+      const ox = Math.abs(dx) - (side / 2 - r);
+      const oy = Math.abs(dy) - (side / 2 - r);
+      if (ox <= 0 || oy <= 0) return Math.abs(dx) <= side / 2 && Math.abs(dy) <= side / 2;
+      return ox * ox + oy * oy <= r * r;
+    };
+
+    if (plateOn) {
+      const p0 = Math.round(cx - plateSize / 2), p1 = Math.round(cx + plateSize / 2);
+      for (let y = Math.max(0, p0); y < Math.min(size, p1); y++) {
+        for (let x = Math.max(0, p0); x < Math.min(size, p1); x++) {
+          if (!inside(x, y, plateSize, shape === 'circle')) continue;
+          const o = (y * size + x) * 4;
+          px[o] = bg.r; px[o + 1] = bg.g; px[o + 2] = bg.b; px[o + 3] = 255;
+        }
       }
     }
 
     const logo = opts.logo;
-    const bx = Math.round(cx - box / 2), by = Math.round(cy - box / 2);
-    for (let y = 0; y < box; y++) {
-      for (let x = 0; x < box; x++) {
-        const gx = (x + 0.5) * (logo.width / box) - 0.5;
-        const gy = (y + 0.5) * (logo.height / box) - 0.5;
-        const s = sampleBilinear(logo, Math.max(0, gx), Math.max(0, gy));
-        const alpha = s[3] / 255;
+    const b0 = Math.round(cx - box / 2), b1 = Math.round(cx + box / 2);
+    for (let y = Math.max(0, b0); y < Math.min(size, b1); y++) {
+      for (let x = Math.max(0, b0); x < Math.min(size, b1); x++) {
+        if (!inside(x, y, box, shape === 'circle')) continue;
+        const gx = ((x - b0) + 0.5) * (logo.width / box) - 0.5;
+        const gy = ((y - b0) + 0.5) * (logo.height / box) - 0.5;
+        const smp = sampleBilinear(logo, Math.max(0, gx), Math.max(0, gy));
+        const alpha = smp[3] / 255;
         if (alpha <= 0) continue;
-        const px0 = bx + x, py0 = by + y;
-        if (px0 < 0 || py0 < 0 || px0 >= size || py0 >= size) continue;
-        const o = (py0 * size + px0) * 4;
-        px[o] = px[o] + (s[0] - px[o]) * alpha;
-        px[o + 1] = px[o + 1] + (s[1] - px[o + 1]) * alpha;
-        px[o + 2] = px[o + 2] + (s[2] - px[o + 2]) * alpha;
+        const o = (y * size + x) * 4;
+        px[o] = px[o] + (smp[0] - px[o]) * alpha;
+        px[o + 1] = px[o + 1] + (smp[1] - px[o + 1]) * alpha;
+        px[o + 2] = px[o + 2] + (smp[2] - px[o + 2]) * alpha;
         px[o + 3] = 255;
       }
     }
@@ -391,15 +402,25 @@ export function buildSVG(opts) {
 
   if (opts.logoDataUrl) {
     const ratio = opts.logoRatio == null ? 0.22 : opts.logoRatio;
+    const shape = opts.logoShape === 'square' ? 'square' : 'circle';
+    const plateOn = opts.logoPlate !== false;
+    const gap = opts.logoQuiet == null ? 1 : opts.logoQuiet;
     const box = count * ratio;
-    const pad = box * 0.09;
-    const plate = box + pad * 2;
-    const x = (total - plate) / 2;
-    parts.push('<rect x="' + x + '" y="' + x + '" width="' + plate + '" height="' + plate +
-      '" rx="' + (plate * 0.12) + '" fill="' + bg + '"/>');
-    const lx = (total - box) / 2;
-    parts.push('<image x="' + lx + '" y="' + lx + '" width="' + box + '" height="' + box +
-      '" preserveAspectRatio="xMidYMid meet" xlink:href="' + opts.logoDataUrl + '"/>');
+    const plateSize = box + gap * 2;
+    const c = total / 2;
+    const p = c - plateSize / 2;
+    const b = c - box / 2;
+    parts.push('<defs><clipPath id="logoClip">' + (shape === 'circle'
+      ? '<circle cx="' + c + '" cy="' + c + '" r="' + (box / 2) + '"/>'
+      : '<rect x="' + b + '" y="' + b + '" width="' + box + '" height="' + box + '" rx="' + (box * 0.12) + '"/>') +
+      '</clipPath></defs>');
+    if (plateOn) {
+      parts.push(shape === 'circle'
+        ? '<circle cx="' + c + '" cy="' + c + '" r="' + (plateSize / 2) + '" fill="' + bg + '"/>'
+        : '<rect x="' + p + '" y="' + p + '" width="' + plateSize + '" height="' + plateSize + '" rx="' + (plateSize * 0.12) + '" fill="' + bg + '"/>');
+    }
+    parts.push('<image x="' + b + '" y="' + b + '" width="' + box + '" height="' + box +
+      '" preserveAspectRatio="xMidYMid meet" clip-path="url(#logoClip)" xlink:href="' + opts.logoDataUrl + '"/>');
   }
 
   parts.push('</svg>');
