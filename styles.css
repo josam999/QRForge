@@ -1,38 +1,20 @@
 /* QRForge — off-white paper, one blue that means "act". */
 
+/* Forge family palette - one look across every app. Source of truth: PodForge/css/app.css */
 :root {
-  --paper: #f7f5f0;
-  --surface: #ffffff;
-  --surface-2: #fbfaf7;
-  --ink: #131c2e;
-  --muted: #5c6780;
-  --line: #e4e0d6;
-  --line-strong: #d3cec1;
-  --blue: #1b5cff;
-  --blue-ink: #1449cc;
-  --blue-soft: #eaf0ff;
-  --blue-line: #c7d6ff;
-  --ok: #0f7b4f;
-  --err: #b42318;
-  --warn: #8a5a00;
-  --warn-bg: #fff6e0;
-
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-pill: 999px;
-
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 12px;
-  --s4: 16px;
-  --s5: 24px;
-  --s6: 32px;
-
-  --shadow: 0 1px 2px rgba(19, 28, 46, .04), 0 8px 24px rgba(19, 28, 46, .06);
-  --focus: 0 0 0 3px rgba(27, 92, 255, .22);
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ink:#0b1b33; --ink2:#3d4f6d; --ink3:#7b8aa5;
+  --blue900:#08203f; --blue800:#0b2f66; --blue700:#0f3f86; --blue600:#1457c0; --blue500:#1e6bef; --blue400:#5b95f7;
+  --blue100:#dbe8ff; --blue50:#eef4ff;
+  --line:#dde6f4; --bg:#f4f7fc; --card:#ffffff;
+  --shadow:0 10px 26px rgba(12,40,90,.09); --shadow-sm:0 4px 14px rgba(12,40,90,.07);
+  --ink-rgb:11,27,51; --blue600-rgb:20,87,192; --blue500-rgb:30,107,239; --blue400-rgb:91,149,247; --blue100-rgb:219,232,255;
+  /* button tokens: a glass pass later changes only these four */
+  --btn-bg:#ffffff; --btn-border:var(--line); --btn-shadow:var(--shadow-sm); --btn-blur:none;
+  /* app roles, aliased onto the family palette */
+  --paper:var(--bg); --surface:var(--card); --surface-2:var(--blue50);
+  --muted:var(--ink2); --line-strong:var(--blue100);
+  --blue:var(--blue600); --blue-ink:var(--blue700); --blue-soft:var(--blue50); --blue-line:var(--blue100);
+  --ok:#0f7b4f; --err:#b42318; --warn:#8a5a00; --warn-bg:#fff6e0;
 }
 
 * { box-sizing: border-box; }
