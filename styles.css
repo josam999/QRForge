@@ -15,6 +15,15 @@
   --muted:var(--ink2); --line-strong:var(--blue100);
   --blue:var(--blue600); --blue-ink:var(--blue700); --blue-soft:var(--blue50); --blue-line:var(--blue100);
   --ok:#0f7b4f; --err:#b42318; --warn:#8a5a00; --warn-bg:#fff6e0;
+
+  /* the spacing, radius, focus and font tokens the palette commit dropped while
+     every rule still used them: without these every padding and gap resolved to
+     nothing, so the form sat flush against its card and the page lost its rhythm */
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-pill: 999px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --focus: 0 0 0 3px rgba(20, 87, 192, .22);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
